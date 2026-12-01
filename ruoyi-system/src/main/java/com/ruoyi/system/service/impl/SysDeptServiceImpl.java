@@ -282,6 +282,34 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
+     * 保存部门排序
+     *
+     * @param deptIds 部门ID数组
+     * @param orderNums 排序数组
+     */
+    @Override
+    @Transactional
+    public void updateDeptSort(String[] deptIds, String[] orderNums)
+    {
+        try
+        {
+            for (int i = 0; i < deptIds.length; i++)
+            {
+                Long deptId = Convert.toLong(deptIds[i]);
+                checkDeptDataScope(deptId);
+                SysDept dept = new SysDept();
+                dept.setDeptId(deptId);
+                dept.setOrderNum(Convert.toInt(orderNums[i]));
+                deptMapper.updateDeptSort(dept);
+            }
+        }
+        catch (Exception e)
+        {
+            throw new ServiceException("保存排序异常，请联系管理员");
+        }
+    }
+
+    /**
      * 删除部门管理信息
      * 
      * @param deptId 部门ID
@@ -334,31 +362,5 @@ public class SysDeptServiceImpl implements ISysDeptService
     private boolean hasChild(List<SysDept> list, SysDept t)
     {
         return getChildList(list, t).size() > 0;
-    }
-
-    /**
-     * 保存部门排序
-     *
-     * @param deptIds 部门ID数组
-     * @param orderNums 排序数组
-     */
-    @Override
-    @Transactional
-    public void updateDeptSort(String[] deptIds, String[] orderNums)
-    {
-        try
-        {
-            for (int i = 0; i < deptIds.length; i++)
-            {
-                SysDept dept = new SysDept();
-                dept.setDeptId(Convert.toLong(deptIds[i]));
-                dept.setOrderNum(Convert.toInt(orderNums[i]));
-                deptMapper.updateDeptSort(dept);
-            }
-        }
-        catch (Exception e)
-        {
-            throw new ServiceException("保存排序异常，请联系管理员");
-        }
     }
 }
